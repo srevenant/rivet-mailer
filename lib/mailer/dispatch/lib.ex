@@ -48,13 +48,11 @@ defmodule Rivet.Mailer.Dispatch.Lib do
       where: s.id in subquery(picked),
       select: s.id
     )
-    |> Dispatch.update_all(set: [lock: lock, locked_at: now, updated_at: now])
+    |> Dispatch.update_many(set: [lock: lock, locked_at: now, updated_at: now])
     |> case do
-      {count, [_ | _] = ids} when count > 0 ->
-        {:ok, lock, count, ids}
-
-      {0, []} ->
-        :none
+      {:ok, {count, [_ | _] = ids}} when count > 0 -> {:ok, lock, count, ids}
+      {:ok, {0, []}} -> :none
+      {:error, _} = pass -> pass
     end
   rescue
     # coveralls-ignore-next-line
@@ -99,7 +97,7 @@ defmodule Rivet.Mailer.Dispatch.Lib do
   # coveralls-ignore-start
   if Application.compile_env(:rivet_mailer, :mode) == :test do
     def test_clear_pending(),
-      do: pending() |> Dispatch.update_all(set: [sent_at: DateTime.utc_now(), lock: nil])
+      do: pending() |> Dispatch.update_many!(set: [sent_at: DateTime.utc_now(), lock: nil])
   end
 
   # coveralls-ignore-stop
