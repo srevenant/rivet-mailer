@@ -97,7 +97,7 @@ defmodule Rivet.Mailer.Dispatch.Lib do
   # coveralls-ignore-start
   if Application.compile_env(:rivet_mailer, :mode) == :test do
     def test_clear_pending(),
-      do: pending() |> Dispatch.update_many!(set: [sent_at: DateTime.utc_now(), lock: nil])
+      do: pending() |> Dispatch.update_all!(set: [sent_at: DateTime.utc_now(), lock: nil])
   end
 
   # coveralls-ignore-stop
